@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Singleton Pattern - Food Delivery App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f0f7f4;
+    }
+    h2 {
+      color: #2c7a7b;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    button:hover {
+      opacity: 0.8;
+    }
+    .btn-create { background: #38a169; color: white; }
+    .btn-show { background: #3182ce; color: white; }
+    .btn-discount { background: #d69e2e; color: white; }
+    .btn-currency { background: #805ad5; color: white; }
+    .log-box {
+      border: 2px solid #2c7a7b;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 20px;
+      height: 230px;
+      overflow-y: auto;
+      background: #ffffff;
+      font-size: 14px;
+    }
+    .success { color: green; font-weight: bold; }
+    .warning { color: orange; font-weight: bold; }
+    .error { color: red; font-weight: bold; }
+    .info { color: #2c5282; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>🍔 Singleton Pattern – Food Delivery App</h2>
+  <p><b>AppConfig ensures only ONE configuration object exists globally.</b></p>
+
+  <button class="btn-create" onclick="createConfig()">➕ Create AppConfig</button>
+  <button class="btn-show" onclick="showConfig()">📋 Show Config</button>
+  <button class="btn-discount" onclick="applyDiscount()">💰 Apply Discount</button>
+  <button class="btn-currency" onclick="changeCurrency()">🔄 Change Currency</button>
+
+  <div class="log-box" id="output"></div>
+
+  <script>
+    // --- Singleton Implementation ---
+    const AppConfig = (function () {
+      let instance; // private single object
+
+      function createInstance() {
+        return {
+          currency: "USD",
+          taxRate: 0.10,
+          discount: 0.05,
+          applyDiscount: function (price) {
+            return price - (price * this.discount);
+          },
+          changeCurrency: function (newCurrency) {
+            this.currency = newCurrency;
+          },
+          getConfig: function () {
+            return `Currency: ${this.currency}, Tax: ${this.taxRate * 100}%, Discount: ${this.discount * 100}%`;
+          }
+        };
+      }
+
+      return {
+        getInstance: function () {
+          if (!instance) {
+            instance = createInstance();
+            displayOutput("✅ New AppConfig instance created", "success");
+          } else {
+            displayOutput("⚠️ Using existing AppConfig instance", "warning");
+          }
+          return instance;
+        }
+      };
+    })();
+
+    // --- Demo Functions ---
+    let config;
+
+    function createConfig() {
+      config = AppConfig.getInstance();
+    }
+
+    function showConfig() {
+      if (!config) {
+        displayOutput("❌ Please create AppConfig instance first!", "error");
+        return;
+      }
+      displayOutput("📋 Current Config → " + config.getConfig(), "info");
+    }
+
+    function applyDiscount() {
+      if (!config) {
+        displayOutput("❌ Please create AppConfig instance first!", "error");
+        return;
+      }
+      const price = parseFloat(prompt("Enter Food Price:", "100"));
+      if (isNaN(price)) {
+        displayOutput("❌ Invalid price entered!", "error");
+        return;
+      }
+      const finalPrice = config.applyDiscount(price);
+      displayOutput(`💰 Final Price after discount: ${finalPrice.toFixed(2)} ${config.currency}`, "success");
+    }
+
+    function changeCurrency() {
+      if (!config) {
+        displayOutput("❌ Please create AppConfig instance first!", "error");
+        return;
+      }
+      const newCurrency = prompt("Enter new currency (e.g., INR, EUR):", "INR");
+      if (!newCurrency) {
+        displayOutput("❌ Invalid currency!", "error");
+        return;
+      }
+      config.changeCurrency(newCurrency);
+      displayOutput("🔄 Currency changed to " + config.currency, "info");
+    }
+
+    // --- Utility Output ---
+    function displayOutput(msg, type) {
+      const out = document.getElementById("output");
+      let styledMsg = `<div class="${type}">${msg}</div>`;
+      out.innerHTML += styledMsg;
+      out.scrollTop = out.scrollHeight; // auto scroll
+    }
+  </script>
+</body>
+</html>
+
